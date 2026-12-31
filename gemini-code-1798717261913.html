@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Career Compensation Ledger</title>
+<style>
+:root{
+  --bg:#f5f7fb;
+  --card:#fff;
+  --ink:#172033;
+  --muted:#6b768c;
+  --line:#e7ebf2;
+  --blue:#2457d6;
+  --navy:#101b36;
+  --green:#168765;
+  --green-bg:#eafaf3;
+  --red:#b42318;
+  --red-bg:#fef3f2;
+  --amber:#9a6700;
+  --amber-bg:#fff8e6;
+  --celebal:#7c3aed;
+  --accenture:#2457d6;
+  --deloitte:#0f766e;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);overflow-x:hidden}
+.shell{max-width:1200px;margin:auto;padding:24px 18px 50px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;box-shadow:0 4px 12px #101b3624}
+.eyebrow{color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.title{font-size:23px;font-weight:760;letter-spacing:-.6px}
+.pill-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:#fff;padding:7px 12px;border-radius:999px;color:#59647a;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.btn{border:1px solid var(--line);background:#fff;padding:8px 13px;border-radius:10px;color:var(--ink);cursor:pointer;font-weight:650;font-size:12.5px;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#aebce0;background:#f8faff}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-primary:hover{background:#1c47b8}
+
+.hero{background:linear-gradient(115deg,#111d3a,#1e3a73);color:#fff;border-radius:20px;padding:22px 24px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;box-shadow:0 8px 24px #111d3a18}
+.hero h2{font-size:20px;margin:4px 0 6px;letter-spacing:-.3px}
+.hero p{color:#c5d0e9;margin:0;max-width:650px;font-size:13px}
+.hero-meta{background:#ffffff16;border:1px solid #ffffff2e;border-radius:12px;padding:12px 15px;color:#e5ebfb;font-size:12px;line-height:1.5;min-width:215px}
+.hero-meta b{font-size:14px;display:block;margin-top:2px;color:#fff}
+
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px #18294b08}
+.stat{padding:15px 16px}
+.stat .label{color:var(--muted);font-size:11.5px;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.scope{font-size:10px;background:#f2f5fa;color:#5c6880;padding:2px 6px;border-radius:6px;font-weight:650}
+.stat .value{font-size:20px;font-weight:760;letter-spacing:-.5px;margin:7px 0 2px;font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:11px;display:block}
+.pos{color:var(--green)}
+.neg{color:var(--red)}
+
+.layout{display:grid;grid-template-columns:1.45fr .85fr;gap:16px;margin-bottom:16px}
+.panel{padding:18px}
+.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.panel h3{margin:0;font-size:14.5px;letter-spacing:-.2px}
+.sub{font-size:11.5px;color:var(--muted)}
+
+.chart-wrap{position:relative;width:100%;height:240px}
+canvas{width:100%;height:240px;display:block;cursor:crosshair}
+.tooltip{
+  position:absolute;pointer-events:none;background:#111b33f2;color:#fff;
+  padding:9px 11px;border-radius:10px;font-size:11.5px;line-height:1.45;
+  box-shadow:0 8px 20px #0b142840;opacity:0;transform:translate(-50%,-110%);
+  transition:opacity .12s ease;white-space:nowrap;z-index:10;min-width:170px
+}
+.tooltip.show{opacity:1}
+.tooltip .tt-title{font-weight:700;font-size:12px;margin-bottom:3px}
+.tooltip .tt-row{display:flex;justify-content:space-between;gap:14px;color:#cfd9ee}
+.tooltip .tt-row b{color:#fff;font-variant-numeric:tabular-nums}
+
+.comp-bars{display:flex;flex-direction:column;gap:13px;margin-top:8px}
+.cb-item{display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:8px 10px;border-radius:12px;border:1px solid var(--line);transition:.15s}
+.cb-item:hover,.cb-item.active{border-color:#93b0f5;background:#f8faff}
+.cb-head{display:flex;justify-content:space-between;font-size:12.5px;font-weight:650}
+.cb-meta{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+.track{height:8px;background:#edf0f6;border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px}
+
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px;align-items:center}
+.filters input,.filters select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 12px;color:var(--ink);font:inherit;font-size:13px;outline:none}
+.filters input:focus,.filters select:focus{border-color:#93b0f5;box-shadow:0 0 0 3px #2457d618}
+.filters input{flex:1;min-width:190px}
+.filters select{min-width:130px}
+
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:740px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#f8f9fc;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;user-select:none}
+th.sortable{cursor:pointer}
+th.sortable:hover{color:var(--ink);background:#f0f3f9}
+th.sortable.active{color:var(--blue)}
+td{font-size:12.5px}
+tbody tr:hover td{background:#fafbfe}
+tr:last-child td{border-bottom:0}
+.amt{font-weight:700;font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:650}
+.b-celebal{background:#f3e8ff;color:var(--celebal)}
+.b-accenture{background:#eef3ff;color:var(--accenture)}
+.b-deloitte{background:#e6f6f4;color:var(--deloitte)}
+.tag-fnf{background:var(--amber-bg);color:var(--amber);padding:2px 6px;border-radius:6px;font-size:10px;font-weight:700;margin-left:6px}
+
+.mobile-cards{display:none;flex-direction:column;gap:10px}
+.m-card{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff}
+.m-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.m-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:12px}
+.m-grid span{display:block;color:var(--muted);font-size:10.5px}
+.m-grid b{font-variant-numeric:tabular-nums}
+
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;color:var(--muted);font-size:11.5px;flex-wrap:wrap}
+.notice{margin-top:14px;background:#fff9e9;border:1px solid #f0dfad;color:#795c1e;border-radius:12px;padding:12px 14px;font-size:12px;line-height:1.5}
+
+.modal-bg{position:fixed;inset:0;background:#0f172a70;display:none;place-items:center;padding:16px;z-index:50}
+.modal-bg.open{display:grid}
+.modal{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:20px;box-shadow:0 20px 50px #0f172a40;border:1px solid var(--line)}
+.modal h3{margin:0 0 6px;font-size:16px}
+.modal p{margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+.modal label{display:block;font-size:11.5px;font-weight:650;color:var(--muted);margin:10px 0 4px}
+.modal input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+
+@media(max-width:980px){
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .layout{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .shell{padding:16px 12px 38px}
+  .cards{grid-template-columns:repeat(2,1fr);gap:9px}
+  .tablewrap{display:none}
+  .mobile-cards{display:flex}
+  .stat .value{font-size:17px}
+  .hero{padding:18px}
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">₹</div>
+      <div>
+        <div class="eyebrow">Career compensation workspace</div>
+        <div class="title">Salary &amp; Payslip Ledger</div>
+      </div>
+    </div>
+    <div class="pill-group">
+      <div class="pill"><span style="color:#168765">●</span> Verified Drive snapshot</div>
+      <button class="btn" id="syncModalBtn">↻ Live Drive Sync</button>
+      <button class="btn btn-primary" id="exportBtn">↓ Export CSV</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow" style="color:#aebfe8">Celebal · Accenture · Deloitte</div>
+      <h2>Month-wise earnings, exact deductions &amp; career growth.</h2>
+      <p>Verified against your Google Drive payslips including Accenture's <b>FULL AND FINAL SETTLEMENT_JANUARY 2026</b> and Deloitte joining date <b>27/01/2026</b>. Filter by company or year to recalculate all KPIs instantly.</p>
+    </div>
+    <div class="hero-meta">
+      Current Employer · SDET II
+      <b>Deloitte Consulting India</b>
+      <div style="font-size:11px;color:#c5d0e9;margin-top:3px">DOJ: 27/01/2026 · Emp #50906235</div>
+    </div>
+  </section>
+
+  <section class="cards">
+    <div class="card stat">
+      <div class="label">Total Net Pay <span class="scope" id="sNet">All</span></div>
+      <div class="value pos" id="kpiNet">₹0</div>
+      <small id="kpiGrossSub">Gross: ₹0</small>
+    </div>
+    <div class="card stat">
+      <div class="label">Avg Monthly Net <span class="scope" id="sAvg">All</span></div>
+      <div class="value" id="kpiAvg">₹0</div>
+      <small id="kpiMonths">0 payslips</small>
+    </div>
+    <div class="card stat">
+      <div class="label">Peak Month Net <span class="scope" id="sPeak">All</span></div>
+      <div class="value" id="kpiPeak">₹0</div>
+      <small id="kpiPeakLabel">—</small>
+    </div>
+    <div class="card stat">
+      <div class="label">Total Deductions <span class="scope" id="sDed">All</span></div>
+      <div class="value neg" id="kpiDed">₹0</div>
+      <small id="kpiDedPct">0% of gross</small>
+    </div>
+    <div class="card stat">
+      <div class="label">Career Growth <span class="scope">Overall</span></div>
+      <div class="value" id="kpiGrowth">—</div>
+      <small id="kpiGrowthSub">First vs. Peak regular</small>
+    </div>
+  </section>
+
+  <section class="layout">
+    <div class="panel">
+      <div class="panelhead">
+        <div>
+          <h3>Monthly Net Pay Trend</h3>
+          <div class="sub">Hover or tap any bar for exact Gross, Deductions &amp; Net Pay</div>
+        </div>
+        <select id="chartCompany" class="btn" style="padding:6px 10px">
+          <option value="all">All companies</option>
+          <option value="Celebal">Celebal</option>
+          <option value="Accenture">Accenture</option>
+          <option value="Deloitte">Deloitte</option>
+        </select>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="trendChart" height="240"></canvas>
+        <div class="tooltip" id="tooltip"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panelhead">
+        <div>
+          <h3>Company Breakdown</h3>
+          <div class="sub">Click a company to filter the entire dashboard</div>
+        </div>
+      </div>
+      <div class="comp-bars" id="compBars"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panelhead">
+      <div>
+        <h3>Month-Wise Payslip Ledger</h3>
+        <div class="sub">Every row reflects exact Gross Earnings, Deductions (PF, PT, TDS, Insurance, F&amp;F Recovery), and Net Pay.</div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <input id="search" placeholder="Search month, company, or note (e.g. F&F, Variable, Arrear)…">
+      <select id="companyFilter">
+        <option value="all">All companies</option>
+        <option value="Celebal">Celebal</option>
+        <option value="Accenture">Accenture</option>
+        <option value="Deloitte">Deloitte</option>
+      </select>
+      <select id="yearFilter">
+        <option value="all">All years</option>
+      </select>
+      <select id="sortSelect">
+        <option value="period:desc">Newest first</option>
+        <option value="period:asc">Oldest first</option>
+        <option value="net:desc">Highest Net Pay</option>
+        <option value="gross:desc">Highest Gross</option>
+        <option value="deductions:desc">Highest Deductions</option>
+      </select>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable active" data-sort="period">Month <span>▼</span></th>
+            <th>Company</th>
+            <th class="sortable" data-sort="gross">Gross Earnings (₹) <span>⇅</span></th>
+            <th class="sortable" data-sort="deductions">Deductions (₹) <span>⇅</span></th>
+            <th class="sortable" data-sort="net">Net Pay (₹) <span>⇅</span></th>
+            <th>Notes / Breakdown</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="mobile-cards" id="mobileCards"></div>
+
+    <div class="foot">
+      <span id="shownText">Showing 0 payslips</span>
+      <button class="btn" id="resetBtn">Reset filters</button>
+    </div>
+
+    <div class="notice">
+      <b>Audit Note:</b> Accenture Jan 2026 uses <b>FULL AND FINAL SETTLEMENT_JANUARY 2026.Pdf</b> (Gross ₹84,702, Deductions ₹2,287, Net ₹82,415; LWD 21/01/2026). Deloitte joining date is <b>27/01/2026</b> (first payslip Feb 2026 includes 5 days Jan arrears). Individual PDF deduction items (PF, PT, Income Tax, Medical Insurance, Well Being Ded, T&amp;E Recovery, Off-cycle recovery, Appraisal Adjustment) are accurately totaled per slip.
+    </div>
+  </section>
+</main>
+
+<!-- Live Google Drive / Apps Script Sync Modal -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>Live Google Drive Sync (Optional)</h3>
+    <p>Paste a deployed Google Apps Script Web App URL (JSON endpoint) to fetch newly added payslips from your Drive folder automatically on Netlify.</p>
+    <label for="apiUrlInput">Apps Script Web App URL</label>
+    <input id="apiUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec">
+    <div id="syncStatus" style="font-size:12px;margin-top:8px;min-height:18px"></div>
+    <div class="modal-actions">
+      <button class="btn" id="closeModalBtn">Close</button>
+      <button class="btn btn-primary" id="fetchLiveBtn">Fetch Live Data</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Verified dataset from Google Drive payslips (Celebal, Accenture, Deloitte)
+let records = [
+  // --- Celebal Technologies (DOJ: 01/11/2021, LWD: 26/08/2024) ---
+  { period:"2021-11", company:"Celebal", gross:12064, deductions:1027, net:11037, note:"EPF ₹936 + ESI ₹91" },
+  { period:"2021-12", company:"Celebal", gross:10896, deductions:927,  net:9969,  note:"LOP 3d · EPF ₹845 + ESI ₹82" },
+  { period:"2022-01", company:"Celebal", gross:12064, deductions:1027, net:11037, note:"EPF ₹936 + ESI ₹91" },
+  { period:"2022-02", company:"Celebal", gross:33200, deductions:2049, net:31151, note:"EPF ₹1,800 + ESI ₹249" },
+  { period:"2022-03", company:"Celebal", gross:38200, deductions:2049, net:36151, note:"Perf Bonus ₹5,000 · EPF ₹1,800 + ESI ₹249" },
+  { period:"2022-04", company:"Celebal", gross:33200, deductions:1800, net:31400, note:"EPF ₹1,800" },
+  { period:"2022-05", company:"Celebal", gross:33200, deductions:1800, net:31400, note:"EPF ₹1,800" },
+  { period:"2022-06", company:"Celebal", gross:33200, deductions:1800, net:31400, note:"EPF ₹1,800" },
+  { period:"2022-07", company:"Celebal", gross:40700, deductions:1800, net:38900, note:"Perf Bonus ₹7,500 · EPF ₹1,800" },
+  { period:"2022-08", company:"Celebal", gross:32128, deductions:1800, net:30328, note:"LOP 1d · EPF ₹1,800" },
+  { period:"2022-09", company:"Celebal", gross:40700, deductions:1800, net:38900, note:"Bonus ₹7,500 · EPF ₹1,800" },
+  { period:"2022-10", company:"Celebal", gross:33200, deductions:1800, net:31400, note:"EPF ₹1,800" },
+  { period:"2022-11", company:"Celebal", gross:33200, deductions:1800, net:31400, note:"EPF ₹1,800" },
+  { period:"2022-12", company:"Celebal", gross:40700, deductions:1800, net:38900, note:"Bonus ₹7,500 · EPF ₹1,800" },
+  { period:"2023-01", company:"Celebal", gross:33200, deductions:1800, net:31400, note:"EPF ₹1,800" },
+  { period:"2023-02", company:"Celebal", gross:48001, deductions:1800, net:46201, note:"Revision · EPF ₹1,800" },
+  { period:"2023-03", company:"Celebal", gross:48001, deductions:1800, net:46201, note:"EPF ₹1,800" },
+  { period:"2023-04", company:"Celebal", gross:48001, deductions:1800, net:46201, note:"EPF ₹1,800" },
+  { period:"2023-05", company:"Celebal", gross:48001, deductions:1800, net:46201, note:"EPF ₹1,800" },
+  { period:"2023-06", company:"Celebal", gross:48001, deductions:1800, net:46201, note:"EPF ₹1,800" },
+  { period:"2023-07", company:"Celebal", gross:48001, deductions:1800, net:46201, note:"EPF ₹1,800" },
+  { period:"2023-08", company:"Celebal", gross:48001, deductions:1800, net:46201, note:"EPF ₹1,800" },
+  { period:"2023-09", company:"Celebal", gross:48001, deductions:1800, net:46201, note:"EPF ₹1,800" },
+  { period:"2023-10", company:"Celebal", gross:48001, deductions:1800, net:46201, note:"EPF ₹1,800" },
+  { period:"2023-11", company:"Celebal", gross:48001, deductions:1800, net:46201, note:"EPF ₹1,800" },
+  { period:"2023-12", company:"Celebal", gross:48001, deductions:1800, net:46201, note:"EPF ₹1,800" },
+  { period:"2024-01", company:"Celebal", gross:48001, deductions:1800, net:46201, note:"EPF ₹1,800" },
+  { period:"2024-02", company:"Celebal", gross:48001, deductions:8760, net:39241, note:"EPF ₹1,800 + TDS ₹6,960" },
+  { period:"2024-03", company:"Celebal", gross:48001, deductions:8759, net:39242, note:"EPF ₹1,800 + TDS ₹6,959" },
+  { period:"2024-07", company:"Celebal", gross:51921, deductions:1800, net:50121, note:"LOP 2d · EPF ₹1,800" },
+  { period:"2024-09", company:"Celebal", gross:11460, deductions:52500, net:128,   note:"F&F · Leave Encash ₹11,460, Appraisal Adj ₹52,500, Hold Paid ₹41,168", fnf:true },
+
+  // --- Accenture Solutions Pvt Ltd (DOJ: 16/09/2024, LWD: 21/01/2026) ---
+  { period:"2024-10", company:"Accenture", gross:113558, deductions:64489, net:49069, note:"Incl. Sep Arrears · PF ₹3,463, PT ₹400, Ins ₹25,809, Off-cycle Rec ₹34,054, LOA ₹763" },
+  { period:"2024-11", company:"Accenture", gross:75705,  deductions:27809, net:47896, note:"PF ₹1,800 + PT ₹200 + Ins Premium ₹25,809" },
+  { period:"2024-12", company:"Accenture", gross:75705,  deductions:27808, net:47897, note:"PF ₹1,800 + PT ₹200 + Ins Premium ₹25,808" },
+  { period:"2025-01", company:"Accenture", gross:75705,  deductions:2000,  net:73705, note:"PF ₹1,800 + PT ₹200" },
+  { period:"2025-02", company:"Accenture", gross:75705,  deductions:2000,  net:73705, note:"PF ₹1,800 + PT ₹200" },
+  { period:"2025-09", company:"Accenture", gross:75705,  deductions:2000,  net:73705, note:"PF ₹1,800 + PT ₹200" },
+  { period:"2025-10", company:"Accenture", gross:75705,  deductions:2000,  net:73705, note:"PF ₹1,800 + PT ₹200" },
+  { period:"2025-11", company:"Accenture", gross:153439, deductions:2000,  net:151439, note:"Variable Pay ₹77,734 · PF ₹1,800 + PT ₹200" },
+  { period:"2025-12", company:"Accenture", gross:75705,  deductions:2000,  net:73705, note:"PF ₹1,800 + PT ₹200" },
+  { period:"2026-01", company:"Accenture", gross:84702,  deductions:2287,  net:82415, note:"F&F (21d) · Leave Encash ₹32,885, Unclaimed CTC ₹532 · PF ₹1,800, PT ₹200, T&E Rec ₹287", fnf:true },
+
+  // --- Deloitte Consulting India Pvt Ltd (DOJ: 27/01/2026) ---
+  { period:"2026-02", company:"Deloitte", gross:125154, deductions:5791,  net:119363, note:"33d paid (incl. Jan 27-31 arrears) · PF ₹5,491 + PT ₹300" },
+  { period:"2026-03", company:"Deloitte", gross:108721, deductions:5877,  net:102844, note:"PF ₹4,728 + PT ₹200 + Trust ₹100 + Well Being ₹849" },
+  { period:"2026-04", company:"Deloitte", gross:131854, deductions:63521, net:68333,  note:"PF ₹4,728 + PT ₹200 + Tax ₹7,115 + Med Ins ₹27,396 + Well Being ₹24,082" },
+  { period:"2026-05", company:"Deloitte", gross:154005, deductions:17767, net:136238, note:"Variable ₹46,233 · PF ₹4,728 + PT ₹200 + Tax ₹12,839" },
+  { period:"2026-06", company:"Deloitte", gross:109926, deductions:10987, net:98939,  note:"Hike (SDET II) · PF ₹4,824 + PT ₹200 + Tax ₹5,963" },
+  { period:"2026-07", company:"Deloitte", gross:120426, deductions:23125, net:97301,  note:"PF ₹4,824 + PT ₹200 + Tax ₹7,601 + Well Being ₹10,500" },
+  { period:"2026-08", company:"Deloitte", gross:109926, deductions:10987, net:98939,  note:"PF ₹4,824 + PT ₹200 + Tax ₹5,963" },
+  { period:"2026-09", company:"Deloitte", gross:124426, deductions:27749, net:96677,  note:"PF ₹4,824 + PT ₹200 + Tax ₹8,225 + Well Being ₹14,500" },
+  { period:"2026-10", company:"Deloitte", gross:109926, deductions:15737, net:94189,  note:"PF ₹4,824 + PT ₹200 + Emp NPS ₹5,628 + Tax ₹5,085" },
+  { period:"2026-11", company:"Deloitte", gross:100426, deductions:30100, net:70326,  note:"Well Being Reimb -₹9,500 · PF ₹4,824, PT ₹200, Med Ins ₹25,345, NPS ₹5,628, Tax ₹3,603" },
+  { period:"2026-12", company:"Deloitte", gross:109926, deductions:50631, net:59295,  note:"PF ₹4,824, PT ₹200, LWF ₹50, Med Ins ₹25,345, DTE Rec ₹9,500, NPS ₹5,628, Tax ₹5,084" }
+];
+
+const fmt = n => new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n || 0);
+const fmtCompact = n => n >= 100000 ? '₹'+(n/100000).toFixed(1).replace(/\.0$/,'')+'L' : n >= 1000 ? '₹'+(n/1000).toFixed(0)+'k' : '₹'+Math.round(n);
+const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fullLabel = p => { const [y,m] = p.split('-'); return `${monthNames[+m-1]} ${y}`; };
+const colors = { Celebal:'#7c3aed', Accenture:'#2457d6', Deloitte:'#0f766e' };
+
+const state = { company:'all', year:'all', search:'', sortKey:'period', sortDir:'desc' };
+let chartBars = [], hoveredIdx = -1;
+
+function populateYears() {
+  const sel = document.getElementById('yearFilter');
+  const prev = sel.value;
+  const yrs = [...new Set(records.map(r => r.period.slice(0,4)))].sort().reverse();
+  sel.innerHTML = '<option value="all">All years</option>' + yrs.map(y => `<option value="${y}">${y}</option>`).join('');
+  if (yrs.includes(prev)) sel.value = prev;
+}
+
+function getFiltered() {
+  const q = state.search.trim().toLowerCase();
+  return records.filter(r => {
+    const mC = state.company === 'all' || r.company === state.company;
+    const mY = state.year === 'all' || r.period.startsWith(state.year);
+    const mQ = !q || fullLabel(r.period).toLowerCase().includes(q) || r.company.toLowerCase().includes(q) || (r.note || '').toLowerCase().includes(q);
+    return mC && mY && mQ;
+  });
+}
+
+function getSorted(arr) {
+  const dir = state.sortDir === 'asc' ? 1 : -1;
+  return arr.slice().sort((a,b) => {
+    if (state.sortKey === 'period') return a.period < b.period ? -dir : a.period > b.period ? dir : 0;
+    return (a[state.sortKey] - b[state.sortKey]) * dir;
+  });
+}
+
+function renderKPIs(arr) {
+  const scope = state.company !== 'all' ? state.company : (state.year !== 'all' ? state.year : 'All');
+  ['sNet','sAvg','sPeak','sDed'].forEach(id => document.getElementById(id).textContent = scope);
+
+  const totalNet = arr.reduce((s,r) => s + r.net, 0);
+  const totalGross = arr.reduce((s,r) => s + r.gross, 0);
+  const totalDed = arr.reduce((s,r) => s + r.deductions, 0);
+  const avgNet = arr.length ? totalNet / arr.length : 0;
+  const peak = arr.length ? arr.reduce((a,b) => b.net > a.net ? b : a, arr[0]) : null;
+
+  document.getElementById('kpiNet').textContent = fmt(totalNet);
+  document.getElementById('kpiGrossSub').textContent = `Gross: ${fmt(totalGross)}`;
+  document.getElementById('kpiAvg').textContent = fmt(avgNet);
+  document.getElementById('kpiMonths').textContent = `${arr.length} payslip${arr.length===1?'':'s'}`;
+  document.getElementById('kpiPeak').textContent = peak ? fmt(peak.net) : '—';
+  document.getElementById('kpiPeakLabel').textContent = peak ? `${fullLabel(peak.period)} · ${peak.company}` : '—';
+  document.getElementById('kpiDed').textContent = fmt(totalDed);
+  document.getElementById('kpiDedPct').textContent = totalGross ? `${((totalDed/totalGross)*100).toFixed(1)}% of gross` : '0% of gross';
+
+  const first = records.slice().sort((a,b)=>a.period<b.period?-1:1)[0];
+  const peakRegular = records.filter(r => !r.fnf).reduce((a,b) => b.net > a.net ? b : a, first);
+  const pct = ((peakRegular.net - first.net) / first.net) * 100;
+  const mult = peakRegular.net / first.net;
+  document.getElementById('kpiGrowth').textContent = `${pct>=0?'+':''}${Math.round(pct)}%`;
+  document.getElementById('kpiGrowthSub').textContent = `${mult.toFixed(1)}x (${fmt(first.net)} → ${fmt(peakRegular.net)})`;
+}
+
+function renderCompanyBars() {
+  const box = document.getElementById('compBars');
+  const order = ['Celebal','Accenture','Deloitte'];
+  const totals = order.map(c => {
+    const items = records.filter(r => r.company === c);
+    return {
+      company: c,
+      net: items.reduce((s,r) => s + r.net, 0),
+      gross: items.reduce((s,r) => s + r.gross, 0),
+      ded: items.reduce((s,r) => s + r.deductions, 0),
+      count: items.length
+    };
+  });
+  const max = Math.max(...totals.map(t => t.net), 1);
+  box.innerHTML = totals.map(t => `
+    <div class="cb-item ${state.company===t.company?'active':''}" data-comp="${t.company}">
+      <div class="cb-head">
+        <span><span style="color:${colors[t.company]}">●</span> ${t.company}</span>
+        <span>${fmt(t.net)}</span>
+      </div>
+      <div class="track"><div class="fill" style="width:${(t.net/max)*100}%;background:${colors[t.company]}"></div></div>
+      <div class="cb-meta">
+        <span>${t.count} slips · Ded ${fmtCompact(t.ded)}</span>
+        <span>Avg ${fmtCompact(t.count ? t.net/t.count : 0)}/mo</span>
+      </div>
+    </div>
+  `).join('');
+
+  box.querySelectorAll('.cb-item').forEach(el => {
+    el.onclick = () => {
+      const c = el.dataset.comp;
+      setCompany(state.company === c ? 'all' : c);
+    };
+  });
+}
+
+function renderChart(arr) {
+  const sorted = arr.slice().sort((a,b) => a.period < b.period ? -1 : 1);
+  const c = document.getElementById('trendChart');
+  const ctx = c.getContext('2d');
+  const w = c.clientWidth || 600;
+  const h = 240;
+  const dpr = window.devicePixelRatio || 1;
+  c.width = w * dpr; c.height = h * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0,0,w,h);
+
+  const max = Math.max(...sorted.map(r => r.net), 1);
+  const left = 46, right = 10, top = 16, bottom = 30;
+  const plotW = w - left - right, plotH = h - top - bottom;
+
+  ctx.font = '10.5px Inter,system-ui,sans-serif';
+  ctx.strokeStyle = '#edf0f5';
+  for (let i=0;i<4;i++) {
+    const y = top + (plotH * i / 3);
+    ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(w - right, y); ctx.stroke();
+    ctx.fillStyle = '#7d899f'; ctx.textAlign = 'right';
+    ctx.fillText(fmtCompact(max * (1 - i/3)), left - 8, y + 3.5);
+  }
+
+  chartBars = [];
+  if (!sorted.length) return;
+  const step = plotW / sorted.length;
+  const bw = Math.max(3, Math.min(28, step * 0.68));
+
+  sorted.forEach((r, i) => {
+    const bh = Math.max(2, (r.net / max) * (plotH - 4));
+    const xx = left + i * step + (step - bw) / 2;
+    const yy = top + plotH - bh;
+    if (i === hoveredIdx) {
+      ctx.fillStyle = '#eef3ff';
+      ctx.fillRect(left + i * step, top, step, plotH);
+    }
+    ctx.fillStyle = colors[r.company] || '#2457d6';
+    ctx.globalAlpha = (hoveredIdx === -1 || hoveredIdx === i) ? 1 : 0.45;
+    ctx.beginPath();
+    ctx.roundRect(xx, yy, bw, bh, [4,4,1,1]);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    const labelStep = Math.max(1, Math.ceil(sorted.length / 8));
+    if (i % labelStep === 0 || i === sorted.length - 1) {
+      ctx.fillStyle = '#7b879d'; ctx.textAlign = 'center';
+      ctx.fillText(fullLabel(r.period), xx + bw/2, h - 10);
+    }
+    chartBars.push({ x: left + i * step, w: step, barX: xx, barW: bw, barY: yy, item: r });
+  });
+}
+
+function renderTable(arr) {
+  const sorted = getSorted(arr);
+  const badgeClass = c => c==='Celebal'?'b-celebal':c==='Accenture'?'b-accenture':'b-deloitte';
+
+  document.getElementById('tbody').innerHTML = sorted.map(r => `
+    <tr>
+      <td><b>${fullLabel(r.period)}</b>${r.fnf?'<span class="tag-fnf">F&amp;F</span>':''}</td>
+      <td><span class="badge ${badgeClass(r.company)}">${r.company}</span></td>
+      <td class="amt">${fmt(r.gross)}</td>
+      <td class="amt neg">${fmt(r.deductions)}</td>
+      <td class="amt pos">${fmt(r.net)}</td>
+      <td style="color:var(--muted);max-width:310px;white-space:normal">${r.note || '—'}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" class="empty">No matching payslips.</td></tr>';
+
+  document.getElementById('mobileCards').innerHTML = sorted.map(r => `
+    <div class="m-card">
+      <div class="m-card-top">
+        <b>${fullLabel(r.period)}${r.fnf?'<span class="tag-fnf">F&amp;F</span>':''}</b>
+        <span class="badge ${badgeClass(r.company)}">${r.company}</span>
+      </div>
+      <div class="m-grid">
+        <div><span>Gross</span><b>${fmt(r.gross)}</b></div>
+        <div><span>Deductions</span><b class="neg">${fmt(r.deductions)}</b></div>
+        <div><span>Net Pay</span><b class="pos">${fmt(r.net)}</b></div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px">${r.note || ''}</div>
+    </div>
+  `).join('') || '<div class="empty">No matching payslips.</div>';
+
+  document.getElementById('shownText').textContent = `Showing ${sorted.length} of ${records.length} payslips`;
+}
+
+function setCompany(c) {
+  state.company = c;
+  document.getElementById('companyFilter').value = c;
+  document.getElementById('chartCompany').value = c;
+  hoveredIdx = -1;
+  document.getElementById('tooltip').classList.remove('show');
+  updateAll();
+}
+
+function updateAll() {
+  const arr = getFiltered();
+  renderKPIs(arr);
+  renderCompanyBars();
+  renderChart(arr);
+  renderTable(arr);
+}
+
+// Listeners
+document.getElementById('companyFilter').addEventListener('change', e => setCompany(e.target.value));
+document.getElementById('chartCompany').addEventListener('change', e => setCompany(e.target.value));
+document.getElementById('yearFilter').addEventListener('change', e => { state.year = e.target.value; updateAll(); });
+document.getElementById('search').addEventListener('input', e => { state.search = e.target.value; updateAll(); });
+document.getElementById('sortSelect').addEventListener('change', e => {
+  const [k,d] = e.target.value.split(':'); state.sortKey = k; state.sortDir = d; updateAll();
+});
+
+document.querySelectorAll('th.sortable').forEach(th => {
+  th.addEventListener('click', () => {
+    const k = th.dataset.sort;
+    state.sortDir = (state.sortKey === k && state.sortDir === 'desc') ? 'asc' : 'desc';
+    state.sortKey = k;
+    document.getElementById('sortSelect').value = `${k}:${state.sortDir}`;
+    updateAll();
+  });
+});
+
+document.getElementById('resetBtn').onclick = () => {
+  state.company='all'; state.year='all'; state.search=''; state.sortKey='period'; state.sortDir='desc';
+  document.getElementById('search').value='';
+  document.getElementById('companyFilter').value='all';
+  document.getElementById('chartCompany').value='all';
+  document.getElementById('yearFilter').value='all';
+  document.getElementById('sortSelect').value='period:desc';
+  updateAll();
+};
+
+document.getElementById('exportBtn').onclick = () => {
+  const arr = getSorted(getFiltered());
+  const csv = [
+    ['Month','Company','Gross Earnings INR','Deductions INR','Net Pay INR','Note'],
+    ...arr.map(r => [fullLabel(r.period), r.company, r.gross, r.deductions, r.net, r.note||''])
+  ].map(row => row.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8;'}));
+  a.download = `salary-ledger-${state.company}.csv`;
+  a.click();
+};
+
+// Hover / tap tooltip
+const canvas = document.getElementById('trendChart');
+const tooltip = document.getElementById('tooltip');
+function showTip(clientX) {
+  const rect = canvas.getBoundingClientRect();
+  const mx = clientX - rect.left;
+  const idx = chartBars.findIndex(b => mx >= b.x && mx <= b.x + b.w);
+  if (idx === -1) { hoveredIdx = -1; tooltip.classList.remove('show'); renderChart(getFiltered()); return; }
+  hoveredIdx = idx; renderChart(getFiltered());
+  const b = chartBars[idx], r = b.item;
+  tooltip.innerHTML = `
+    <div class="tt-title">${fullLabel(r.period)} · ${r.company}</div>
+    <div class="tt-row"><span>Gross</span><b>${fmt(r.gross)}</b></div>
+    <div class="tt-row"><span>Deductions</span><b>${fmt(r.deductions)}</b></div>
+    <div class="tt-row"><span>Net Pay</span><b>${fmt(r.net)}</b></div>
+  `;
+  tooltip.style.left = Math.max(90, Math.min(rect.width - 90, b.barX + b.barW/2)) + 'px';
+  tooltip.style.top = Math.max(66, b.barY) + 'px';
+  tooltip.classList.add('show');
+}
+canvas.addEventListener('mousemove', e => showTip(e.clientX));
+canvas.addEventListener('click', e => showTip(e.clientX));
+canvas.addEventListener('mouseleave', () => { hoveredIdx = -1; tooltip.classList.remove('show'); renderChart(getFiltered()); });
+
+// Live Drive Sync Modal
+const modal = document.getElementById('syncModal');
+document.getElementById('syncModalBtn').onclick = () => modal.classList.add('open');
+document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
+document.getElementById('fetchLiveBtn').onclick = async () => {
+  const url = document.getElementById('apiUrlInput').value.trim();
+  const st = document.getElementById('syncStatus');
+  if (!url) { st.style.color='var(--red)'; st.textContent='Please enter a valid Apps Script Web App URL.'; return; }
+  st.style.color='var(--muted)'; st.textContent='Fetching live Drive data…';
+  try {
+    const res = await fetch(url);
+    const json = await res.json();
+    if (Array.isArray(json) && json.length) {
+      records = json;
+      populateYears();
+      updateAll();
+      st.style.color='var(--green)';
+      st.textContent=`✓ Synced ${json.length} payslips from Google Drive!`;
+    } else {
+      throw new Error('Expected a JSON array of payslips.');
+    }
+  } catch (err) {
+    st.style.color='var(--red)';
+    st.textContent=`Sync failed: ${err.message}`;
+  }
+};
+
+populateYears();
+updateAll();
+window.addEventListener('resize', () => renderChart(getFiltered()));
+</script>
+</body>
+</html>
